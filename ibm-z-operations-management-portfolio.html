@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBM Z Operations Management Portfolio - Concert for Z, IntelliMagic Vision, Atlas</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body { font-family: -apple-system, "Segoe UI", system-ui, Arial, sans-serif; background: #f7f8fa; color: #1f2328; line-height: 1.6; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.3rem; margin-bottom: .5rem; }
+h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+h4 { font-size: .92rem; margin-bottom: .3rem; }
+p { margin-bottom: .7rem; }
+p:last-child { margin-bottom: 0; }
+ul { padding-left: 1.3rem; margin-bottom: .7rem; }
+li { margin-bottom: .22rem; }
+:root {
+  --c4z:#6929c4; --c4z-bg:#f6f2ff; --c4z-bd:#d4bbff;
+  --atlas:#0f62fe; --atlas-bg:#edf4ff; --atlas-bd:#a6c8ff;
+  --im:#b44a00; --im-bg:#fff3e8; --im-bd:#ffc999;
+  --shared:#007d79; --shared-bg:#d9fbfb; --shared-bd:#9ef0f0;
+  --border:#e5e7eb; --muted:#57606a; --tabh:50px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* header */
+header.hero { background: #161616; color: #fff; padding: 2rem 0 1.6rem; }
+header.hero .oneliner { color: #e0e0e0; margin: .5rem 0 1rem; max-width: 900px; font-size: 1.05rem; }
+.tagline { background: #262626; border-left: 4px solid #f1c21b; padding: .8rem 1.1rem; font-weight: 600; border-radius: 0 4px 4px 0; }
+.tagline .a { color: #78a9ff; } .tagline .c { color: #be95ff; } .tagline .i { color: #ff9d57; }
+
+/* ---- main tabs (CSS only) ---- */
+.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.maintabs { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 rgba(0,0,0,.03); }
+.maintabs .wrap { display: flex; overflow-x: auto; }
+.maintabs label { cursor: pointer; padding: 0 1.5rem; height: var(--tabh); display: flex; align-items: center; font-weight: 700; font-size: .95rem; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.maintabs label:hover { color: #1f2328; background: #f7f8fa; }
+#t-ops:checked ~ .maintabs label[for="t-ops"]     { color: #161616;       border-bottom-color: #161616; }
+#t-c4z:checked ~ .maintabs label[for="t-c4z"]     { color: var(--c4z);    border-bottom-color: var(--c4z); }
+#t-im:checked ~ .maintabs label[for="t-im"]       { color: var(--im);     border-bottom-color: var(--im); }
+#t-atlas:checked ~ .maintabs label[for="t-atlas"] { color: var(--atlas);  border-bottom-color: var(--atlas); }
+#t-ops:focus-visible ~ .maintabs label[for="t-ops"], #t-c4z:focus-visible ~ .maintabs label[for="t-c4z"],
+#t-im:focus-visible ~ .maintabs label[for="t-im"], #t-atlas:focus-visible ~ .maintabs label[for="t-atlas"] { outline: 2px solid #0f62fe; outline-offset: -3px; }
+.panel { display: none; }
+#t-ops:checked ~ .panels #p-ops, #t-c4z:checked ~ .panels #p-c4z, #t-im:checked ~ .panels #p-im, #t-atlas:checked ~ .panels #p-atlas { display: block; }
+
+/* ---- layout: sidebar + content ---- */
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.75rem; padding: 1.5rem 0 1rem; align-items: start; }
+.side { position: sticky; top: calc(var(--tabh) + 14px); background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: .8rem .4rem .6rem; max-height: calc(100vh - var(--tabh) - 30px); overflow-y: auto; }
+.side .st { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 .7rem .4rem; }
+.side a { display: block; padding: .4rem .7rem; font-size: .84rem; color: #1f2328; text-decoration: none; border-left: 3px solid transparent; }
+.side a:hover { background: #f4f4f4; }
+.side a.sub { padding-left: 1.4rem; font-size: .8rem; color: var(--muted); }
+.side a.x { border-top: 1px solid var(--border); margin-top: .35rem; padding-top: .55rem; }
+#p-ops .side a:hover { border-left-color: #161616; }
+#p-c4z .side a:hover { border-left-color: var(--c4z); }
+#p-im .side a:hover { border-left-color: var(--im); }
+#p-atlas .side a:hover { border-left-color: var(--atlas); }
+.content section, .content .anchor { scroll-margin-top: calc(var(--tabh) + 16px); }
+.content > section { margin-bottom: 2.2rem; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { position: static; max-height: none; display: flex; flex-wrap: wrap; padding: .6rem; gap: .2rem; }
+  .side .st { width: 100%; }
+  .side a, .side a.sub, .side a.x { border: 1px solid var(--border); border-radius: 20px; padding: .2rem .7rem; margin: 0; }
+}
+
+.sec-head { display: flex; align-items: center; gap: .6rem; border-bottom: 2px solid var(--border); padding-bottom: .45rem; margin-bottom: 1rem; }
+.sec-head h2 { margin: 0; }
+.num { background: #1f2328; color: #fff; font-size: .7rem; font-weight: 700; padding: .15rem .45rem; border-radius: 2px; }
+.lead { color: var(--muted); margin-bottom: 1rem; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 1.1rem; }
+.card.t-c4z { border-top: 3px solid var(--c4z); } .card.t-atlas { border-top: 3px solid var(--atlas); }
+.card.t-im { border-top: 3px solid var(--im); } .card.t-sh { border-top: 3px solid var(--shared); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.mt { margin-top: 1.1rem; }
+@media (max-width: 800px) { .g2, .g3 { grid-template-columns: 1fr; } }
+.pill { display: inline-block; font-size: .68rem; font-weight: 700; padding: .1rem .5rem; border-radius: 20px; white-space: nowrap; margin: 0 .15rem .15rem 0; }
+.p-c4z { background: var(--c4z-bg); color: var(--c4z); border: 1px solid var(--c4z-bd); }
+.p-atlas { background: var(--atlas-bg); color: var(--atlas); border: 1px solid var(--atlas-bd); }
+.p-im { background: var(--im-bg); color: var(--im); border: 1px solid var(--im-bd); }
+.p-all { background: var(--shared-bg); color: var(--shared); border: 1px solid var(--shared-bd); }
+.hyp { background: #fdf4dc; color: #8a4800; border: 1px solid #f1c21b; font-size: .66rem; font-weight: 700; padding: .05rem .4rem; border-radius: 2px; margin-left: .3rem; white-space: nowrap; }
+.new { background: #6929c4; color: #fff; font-size: .66rem; font-weight: 700; padding: .08rem .45rem; border-radius: 2px; margin-left: .3rem; white-space: nowrap; letter-spacing: .03em; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; background: #fff; }
+th, td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+thead th { background: #f0f0f0; font-size: .8rem; }
+tbody tr:nth-child(even) { background: #fafafa; }
+.callout { border-left: 4px solid var(--shared); background: var(--shared-bg); padding: .8rem 1.05rem; border-radius: 0 4px 4px 0; margin: .9rem 0; }
+.callout.warn { border-left-color: #ff6b35; background: #fff8f0; }
+.callout.c4z { border-left-color: var(--c4z); background: var(--c4z-bg); }
+.callout.atlas { border-left-color: var(--atlas); background: var(--atlas-bg); }
+.callout.im { border-left-color: var(--im); background: var(--im-bg); }
+.quote { font-style: italic; }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-bottom: 1rem; }
+@media (max-width: 800px) { .strip { grid-template-columns: 1fr; } }
+.strip small { color: var(--muted); display: block; margin-bottom: .5rem; }
+
+.pg-title { padding: 1rem 1.2rem; border-radius: 4px; margin-bottom: 1.1rem; }
+.pg-title.c4z { background: var(--c4z-bg); border: 1px solid var(--c4z-bd); border-left: 5px solid var(--c4z); }
+.pg-title.atlas { background: var(--atlas-bg); border: 1px solid var(--atlas-bd); border-left: 5px solid var(--atlas); }
+.pg-title.im { background: var(--im-bg); border: 1px solid var(--im-bd); border-left: 5px solid var(--im); }
+.pg-title h2 { font-size: 1.25rem; margin-bottom: .25rem; }
+.subhead { font-size: 1.05rem; font-weight: 700; margin: 0 0 .7rem; padding: .5rem .8rem; border-radius: 4px; background: #fff; border: 1px solid var(--border); border-left: 5px solid #f1c21b; }
+.xs-title { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.q li::marker { color: var(--atlas); font-weight: 700; }
+.q-c4z li::marker { color: var(--c4z); } .q-im li::marker { color: var(--im); }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem; margin: .6rem 0 .9rem; }
+.flow .st { flex: 1 1 150px; background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: .5rem .7rem; font-size: .83rem; }
+.flow .st b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .15rem; }
+.flow .ar { align-self: center; color: var(--muted); font-weight: 700; }
+.zen { border: 2px solid var(--c4z); background: #fff; border-radius: 4px; overflow: hidden; }
+.zen-head { background: var(--c4z); color: #fff; padding: .7rem 1.1rem; }
+.zen-head h2 { color: #fff; margin: 0 0 .15rem; font-size: 1.15rem; }
+.zen-body { padding: 1.1rem; }
+.zen-body h4 { color: var(--c4z); }
+.sub-h { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c4z); margin: 1.1rem 0 .4rem; }
+footer { margin: 1rem 0 2.5rem; border-top: 1px solid var(--border); padding-top: 1rem; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>IBM Z Operations Management</h1>
+    <p class="oneliner">One connected IBM Z portfolio to change safely, protect production services and run the platform at lower cost, with less risk and less dependence on scarce expertise.</p>
+    <div class="tagline"><span class="a">Atlas proves the change.</span> <span class="c">Concert for Z protects the service.</span> <span class="i">IntelliMagic Vision optimizes the platform.</span></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <input type="radio" name="main" id="t-ops" checked>
+  <input type="radio" name="main" id="t-c4z">
+  <input type="radio" name="main" id="t-im">
+  <input type="radio" name="main" id="t-atlas">
+  <div class="maintabs" role="tablist"><div class="wrap">
+    <label for="t-ops">Operations Management</label>
+    <label for="t-c4z">Concert for Z</label>
+    <label for="t-im">IntelliMagic Vision</label>
+    <label for="t-atlas">IBM Z Atlas</label>
+  </div></div>
+
+  <div class="panels wrap">
+
+<!-- =====================================================================
+     TAB 1: OPERATIONS MANAGEMENT
+     ===================================================================== -->
+<div class="panel" id="p-ops">
+ <div class="layout">
+  <aside class="side" aria-label="Sections">
+    <div class="st">Operations Management</div>
+    <a href="#o-theme">1. Theme</a>
+    <a href="#o-personas">2. Personas</a>
+    <a href="#o-deciders">3. Decision makers</a>
+    <a href="#o-pains">4. Pain points</a>
+    <a href="#o-help">5. How our products help</a>
+  </aside>
+  <div class="content">
+
+<section id="o-theme">
+  <div class="sec-head"><span class="num">1</span><h2>The theme: Operations Management for IBM Z</h2></div>
+  <p class="lead">Running IBM Z well means getting three things right: making changes safely, keeping production services healthy, and running the platform efficiently. Each product owns one of these jobs, and they share IBM Z data and context.</p>
+  <div class="strip">
+    <div class="card t-atlas"><span class="pill p-atlas">IBM Z Atlas</span><h3>Change safely</h3><small>Day 0 and Day 1: prepare, change, validate</small>
+      <p>Understand the impact of a change, provision a representative environment, orchestrate testing and produce deployment evidence.</p></div>
+    <div class="card t-c4z"><span class="pill p-c4z">Concert for Z</span><h3>Protect the service</h3><small>Day 2: observe, optimize, automate, and now incident intelligence</small>
+      <p>Detect anomalies, connect them to affected services, find probable cause and guide or automate remediation, including inside ServiceNow incidents.</p></div>
+    <div class="card t-im"><span class="pill p-im">IntelliMagic Vision</span><h3>Optimize the platform</h3><small>Ongoing: performance, capacity, cost</small>
+      <p>AI-driven z/OS performance and capacity analytics from RMF/SMF data. It flags hidden risk and finds safe savings.</p></div>
+  </div>
+  <div class="callout"><strong>Why one theme:</strong> the same operations organisation owns all three jobs, and the same incident or upgrade often touches all three. Selling them as one Operations Management story widens the conversation beyond a single product. It also gives the customer one answer to "how do we run Z with less risk and less cost".</div>
+</section>
+
+<section id="o-personas">
+  <div class="sec-head"><span class="num">2</span><h2>Who are the personas for this theme?</h2></div>
+  <p class="lead">Practitioners who feel the pain and influence the evaluation.</p>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:21%">Persona</th><th style="width:30%">What they do</th><th style="width:29%">What they care about</th><th style="width:20%">Primary product</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Release / change manager, CAB members</strong></td><td>Plan, approve and schedule IBM Z changes</td><td>Fewer change failures, full impact visible before approval, evidence for approval</td><td><span class="pill p-atlas">Atlas</span> <span class="pill p-c4z">C4Z</span></td></tr>
+      <tr><td><strong>DevOps engineer, application developer, test lead</strong></td><td>Build, test and deliver application changes on Z</td><td>Knowing what a change touches, what to test, and getting test environments quickly</td><td><span class="pill p-atlas">Atlas</span></td></tr>
+      <tr><td><strong>Z system programmer</strong></td><td>Maintain z/OS, middleware, PTFs and configuration</td><td>Safe maintenance, config correctness, understanding blast radius</td><td><span class="pill p-atlas">Atlas</span> <span class="pill p-c4z">C4Z</span> <span class="pill p-im">IM</span></td></tr>
+      <tr><td><strong>Operations lead, SRE, mainframe administrator</strong></td><td>Keep production healthy and respond to incidents</td><td>Early warning, less alert noise, fast root cause, clear next action</td><td><span class="pill p-c4z">Concert for Z</span></td></tr>
+      <tr><td><strong>Incident / problem manager, command centre</strong></td><td>Coordinate incidents, often in ServiceNow</td><td>Affected services, recent changes and probable cause inside the ticket, in minutes not hours</td><td><span class="pill p-c4z">Concert for Z</span></td></tr>
+      <tr><td><strong>ITSM / ServiceNow platform and CMDB owner</strong></td><td>Own the CMDB, ITSM processes and integrations</td><td>Accurate, current IBM Z data and application relationships in the CMDB without manual upkeep</td><td><span class="pill p-c4z">Concert for Z</span> (ZEN)</td></tr>
+      <tr><td><strong>Performance and capacity analyst / planner</strong></td><td>Analyse RMF/SMF data, build reports, plan capacity</td><td>Time lost on manual reports, early detection of bottlenecks, accurate forecasts</td><td><span class="pill p-im">IntelliMagic Vision</span></td></tr>
+      <tr><td><strong>Infrastructure and subsystem SMEs</strong> (CICS, Db2, IMS, MQ, storage)</td><td>Own a slice of the z/OS stack</td><td>Cross-silo visibility, drill-down to cause, shared view with other teams</td><td><span class="pill p-im">IntelliMagic Vision</span></td></tr>
+      <tr><td><strong>Mainframe cost / IT financial owner</strong> <span class="hyp">Inferred</span></td><td>Manages MLC, MSU and hardware spend</td><td>Lowering software and hardware cost without hurting service levels</td><td><span class="pill p-im">IntelliMagic Vision</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="o-deciders">
+  <div class="sec-head"><span class="num">3</span><h2>Who are the decision makers?</h2></div>
+  <p class="lead">Typical buying roles. Confirm the actual structure in discovery, because it varies by account. <span class="hyp">Inferred</span> marks roles that are not named in the source material and should be validated.</p>
+  <div class="g3">
+    <div class="card t-sh"><h3>Economic buyer</h3>
+      <ul>
+        <li><strong>VP / Director, Infrastructure and Operations or Mainframe Platform Owner</strong> <span class="hyp">Inferred</span>: owns the Z operations budget and resiliency targets. This is the one common buyer across all three products.</li>
+        <li><strong>CIO / CTO</strong> <span class="hyp">Inferred</span>: engaged when the story is cost (MLC, hardware deferral, outsourcer spend) or business-service resilience.</li>
+      </ul></div>
+    <div class="card t-sh"><h3>Product-led decision makers</h3>
+      <ul>
+        <li><span class="pill p-atlas">Atlas</span> Head of Application Delivery / DevOps, change management lead, release manager</li>
+        <li><span class="pill p-c4z">Concert for Z</span> Head of Z Operations, SRE lead, service-assurance owner; for the ZEN data layer, the ServiceNow / CMDB owner</li>
+        <li><span class="pill p-im">IntelliMagic</span> Performance and capacity management lead, mainframe technical services manager</li>
+      </ul></div>
+    <div class="card t-sh"><h3>Influencers and gatekeepers</h3>
+      <ul>
+        <li>Lead system programmer and senior SMEs (technical champions)</li>
+        <li>ITSM / ServiceNow platform owner (integration and process fit)</li>
+        <li>Executive sponsor, required for IntelliMagic Rapid POC</li>
+        <li>Security and risk teams <span class="hyp">Inferred</span>, relevant to SaaS data transfer and change evidence</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="o-pains">
+  <div class="sec-head"><span class="num">4</span><h2>What are their pain points?</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:20%">Theme</th><th style="width:50%">Pain point</th><th style="width:30%">Felt most by</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3"><span class="pill p-atlas">Change risk</span></td><td>Hidden dependencies, so change impact is slow, manual or incomplete</td><td>Release managers, developers, sysprogs</td></tr>
+      <tr><td>Unclear what to test, and long waits for representative test environments</td><td>DevOps, test leads</td></tr>
+      <tr><td>Manual evidence gathering for change approval; change failures reach production; unauthorized changes bypass control</td><td>Change managers, CAB</td></tr>
+      <tr><td rowspan="6"><span class="pill p-c4z">Service health and ITSM</span></td><td>Anomalies detected late; alert and event overload</td><td>Operations, SREs</td></tr>
+      <tr><td>Slow service-impact assessment; root-cause analysis relies on tribal knowledge and manual correlation of changes and tickets</td><td>Incident managers</td></tr>
+      <tr><td>Mainframe data in the ServiceNow CMDB is missing, stale or lacks application relationships, so impact estimates are wrong</td><td>ITSM / CMDB owners</td></tr>
+      <tr><td>Heavy dependence on scarce Z experts or outsourcers, with high escalation rates and no 24/7 coverage</td><td>Operations leaders, IT sourcing</td></tr>
+      <tr><td>Manual remediation analysis; ServiceNow incidents lack deep Z context</td><td>Operations, ITSM owners</td></tr>
+      <tr><td>Unquantified risk from missing critical software updates (APAR/PTF)</td><td>Sysprogs, risk owners</td></tr>
+      <tr><td rowspan="4"><span class="pill p-im">Performance, capacity and cost</span></td><td>Hidden bottlenecks and configuration errors surface only after service levels suffer</td><td>Performance analysts, operations</td></tr>
+      <tr><td>MLC is nearly one third of mainframe cost; WLM policies and CPU drivers are poorly understood</td><td>Cost owners, infrastructure leaders</td></tr>
+      <tr><td>Legacy static RMF reports, manual report coding, siloed tools</td><td>Analysts, subsystem SMEs</td></tr>
+      <tr><td>Skills gap: experts are scarce and new staff take long to become productive</td><td>Every manager</td></tr>
+      <tr><td><span class="pill p-all">Cross-cutting</span></td><td>Change teams and operations teams do not share context: when production breaks, nobody knows if a recent change contributed, and tuning ideas stall because change risk is unknown. IBM Z is also isolated from the enterprise ITSM and hybrid view.</td><td>Infrastructure and operations leadership</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="o-help">
+  <div class="sec-head"><span class="num">5</span><h2>How does our product solution help?</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:14%">Pain area</th><th style="width:28%"><span class="pill p-atlas">IBM Z Atlas</span></th><th style="width:30%"><span class="pill p-c4z">Concert for Z</span></th><th style="width:28%"><span class="pill p-im">IntelliMagic Vision</span></th></tr></thead>
+    <tbody>
+      <tr><td><strong>Prevent problems</strong></td><td>Impact analysis, targeted testing and evidence stop change-related issues before production</td><td>Detects anomalies and operational risk (including missing critical PTFs) early; incident intelligence flags unauthorized changes and assesses change impact for the CAB <span class="new">UPCOMING</span></td><td>Automatic health and risk detection with 750+ intelligently rated z/OS metrics flags hidden issues early</td></tr>
+      <tr><td><strong>Resolve faster</strong></td><td>Supplies change history, topology and validation evidence as context</td><td>Correlates signals to services and finds probable cause; the incident agent surfaces affected CIs, recent changes and open tickets inside the ServiceNow incident <span class="new">UPCOMING</span></td><td>Click-to-resolution drilldowns; natural-language investigation with watsonx Assistant for Z</td></tr>
+      <tr><td><strong>Lower cost</strong></td><td>Fewer failed changes and less rework; faster test environment readiness</td><td>Less incident time and fewer disruptions; AI codifies Z expertise to reduce outsourcer and escalation dependency</td><td>CPU-driver visibility, MLC and WLM optimization, forecasting to delay hardware upgrades</td></tr>
+      <tr><td><strong>Augment the team</strong></td><td>Orchestrates provisioning and testing instead of manual hand-offs</td><td>Guided next actions, runbooks and Ansible automation; plain-language analysis through watsonx Assistant for Z</td><td>Interactive, shareable dashboards and AI as a force multiplier for new and expert staff</td></tr>
+      <tr><td><strong>Connect teams and tools</strong></td><td>Sends Z-aware change context and evidence into ServiceNow or other ITSM</td><td>Auto-populates the ServiceNow CMDB with application-contextualised Z CIs, via Z Observability Connect and Z Discovery <span class="new">UPCOMING</span></td><td>One view across silos by application; exports to platforms such as Splunk</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><strong>Portfolio message:</strong> Atlas lowers the risk of change. Concert for Z lowers the risk and duration of disruption. IntelliMagic Vision lowers the cost and hidden risk of running the platform. Together they close the loop: validated changes, protected services, and continuous tuning that is itself validated.</div>
+</section>
+
+  </div>
+ </div>
+</div>
+
+<!-- =====================================================================
+     TAB 2: CONCERT FOR Z
+     ===================================================================== -->
+<div class="panel" id="p-c4z">
+ <div class="layout">
+  <aside class="side" aria-label="Sections">
+    <div class="st">Concert for Z</div>
+    <a href="#c-msg">Messaging</a>
+    <a class="sub" href="#c-narr">Narrative: alerts to solutions</a>
+    <a href="#c-who">Who it caters to</a>
+    <a href="#c-pain">Pain points it solves</a>
+    <a href="#c-cap">Capabilities</a>
+    <a class="sub" href="#c-zen">Incident Intelligence (ZEN)</a>
+    <a href="#c-use">Use cases</a>
+    <a href="#c-q">Probing questions</a>
+    <a class="x" href="#c-x-atlas">Cross-sell with Atlas</a>
+    <a href="#c-x-im">Cross-sell with IntelliMagic</a>
+  </aside>
+  <div class="content">
+
+<section id="c-msg">
+  <div class="pg-title c4z">
+    <h2>Concert for Z: operational intelligence and service assurance</h2>
+    <p class="quote">Protect the service. Detect emerging risk, connect it to the services it affects, find probable cause and guide the next action before it becomes a major disruption. Next, bring that intelligence into ServiceNow, where incidents and changes are actually managed.</p>
+  </div>
+  <div class="callout c4z"><strong>Talk track:</strong> <span class="quote">"Concert for Z helps operations teams detect emerging risk, connect operational signals to affected applications and services, identify probable cause and recommend the next action before the issue becomes a larger disruption. With incident intelligence, it brings that Z context into your ServiceNow incidents and changes, so teams find affected services, recent changes and downstream impact in minutes."</span></div>
+  <div class="callout warn"><strong>Avoid:</strong> describing it as reactive-only or "just" incident management; claiming it is the exclusive destination for shared application-flow data; positioning it as the provisioning and testing orchestrator. Incident intelligence is a feature of Concert for Z, not a separate product.</div>
+</section>
+
+<section id="c-narr">
+  <div class="sec-head"><h2>Core narrative: from alerts to solutions</h2></div>
+  <div class="card t-c4z">
+    <p><strong>Positioning statement:</strong> <span class="quote">"IBM Concert for Z is an AI-powered mainframe resiliency platform that helps organizations simplify operations and proactively manage risks by unifying siloed data into actionable insights, ensuring uptime, trust and customer confidence."</span></p>
+    <p><strong>Tagline:</strong> Maintain resiliency, simplify mainframe operations. <strong>Pillars:</strong> Observe, Optimize, Automate, with Intelligent Central Control.</p>
+    <div class="g2">
+      <div><h4>Operations Management</h4><p>Detect anomalies in real time, correlate events across domains, and resolve them quickly through actionable recommendations, to minimize business application downtime.</p></div>
+      <div><h4>Risk Management</h4><p>Anticipate risks, set patching priorities with clarity and track them intelligently, to strengthen resiliency and reduce the likelihood of outages.</p></div>
+    </div>
+  </div>
+
+  <div class="g2 mt">
+    <div class="card t-c4z"><h4>The problem with most z/OS tooling</h4>
+      <p>Most z/OS solutions alert you to problems, and more than you can reasonably manage. The alerts carry no context on:</p>
+      <ul><li>Severity</li><li>Time-sensitivity</li><li>Relevance to other issues</li><li>How to solve the issue</li></ul>
+      <p>An intelligent solution should provide possible solutions, not just problems.</p></div>
+    <div class="card t-c4z"><h4>With Concert for Z: proposals for actually solving the problems</h4>
+      <ul>
+        <li>Alerts are logically grouped and prioritized, which removes the noise that overwhelms operators</li>
+        <li>Alerts come with context</li>
+        <li>Built-in expert advice says what remediation steps can be taken</li>
+        <li>watsonx Assistant for Z helps understand and resolve the underlying issue</li>
+      </ul>
+      <p class="quote">Concert for Z removes the monkey from the operator's shoulder.</p></div>
+  </div>
+
+  <h3 class="mt">Three headline benefits</h3>
+  <div class="g3">
+    <div class="card t-c4z"><h4>Focus on what matters</h4><p>Address issues and warnings across IBM Z that are grouped, ranked and prioritized for effectiveness and clarity.</p></div>
+    <div class="card t-c4z"><h4>Close your skills gap</h4><p>Gain awareness of operational health, pinpoint problems instantly, and get built-in expert advice and actionable recommendations at your fingertips.</p></div>
+    <div class="card t-c4z"><h4>Reduce MTTR</h4><p>Identify root cause quickly and assess impact through anomaly detection, topology and data visualization, all from one centralized platform.</p></div>
+  </div>
+
+  <h3 class="mt">How it answers the four core challenges</h3>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:20%">Customer challenge</th><th style="width:40%">What the customer feels</th><th>Concert for Z answer</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Alerts</strong></td><td>Too many events and alerts overwhelm analysts; no way to analyze, correlate, prioritize and respond at the speed needed</td><td><strong>Automated event correlation:</strong> issues, events and alerts are aggregated, correlated, grouped, rated by severity and prioritized across Z</td></tr>
+      <tr><td><strong>2. Visibility</strong></td><td>Fragmented visibility and context gaps from siloed tools and data; slow root-cause analysis</td><td><strong>Unified centralized dashboard:</strong> one pane of glass for KPIs and metrics across Z, with seamless drill-down</td></tr>
+      <tr><td><strong>3. Risk management</strong></td><td>Hard to predict and identify risk; slow, reactive mitigation with no recommended corrective action</td><td><strong>Risk identification through multiple use cases:</strong> proactive anomaly detection to avoid application faults, and intelligent APAR management to prevent missing-critical-update risk</td></tr>
+      <tr><td><strong>4. Skills gap</strong></td><td>Loss of expertise, slow onboarding of new talent, low confidence in corrective actions</td><td><strong>AI-powered expert advice:</strong> built-in advice for every issue, with background and recommended remediation</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="c-who">
+  <div class="sec-head"><span class="num">1</span><h2>Who it caters to</h2></div>
+  <div class="card t-c4z">
+    <ul>
+      <li>Operations leaders and site reliability engineers</li>
+      <li>Mainframe system administrators and system programmers</li>
+      <li>Incident and problem managers</li>
+      <li>ServiceNow / CMDB owners and change approvers (CAB), for incident intelligence</li>
+      <li><strong>Buyer:</strong> head of Z operations / service assurance</li>
+    </ul>
+  </div>
+</section>
+
+<section id="c-pain">
+  <div class="sec-head"><span class="num">2</span><h2>Pain points it solves</h2></div>
+  <div class="g2">
+    <div class="card t-c4z"><h4>Core platform</h4><ul>
+      <li><strong>Alerts:</strong> too many events overwhelm analysts and block prioritization; alerts arrive with no severity, time-sensitivity or context</li>
+      <li><strong>Visibility:</strong> fragmented views and context gaps from siloed tools; events cannot be correlated, so root-cause analysis is slow</li>
+      <li><strong>Risk management:</strong> hard to predict risk; mitigation is slow and reactive, with no recommended corrective action</li>
+      <li><strong>Skills gap:</strong> loss of expertise, slow onboarding of new talent, low confidence in corrective actions</li>
+      <li>Production anomalies that are hard to detect early</li>
+      <li>Missing critical software updates creating unquantified risk</li></ul></div>
+    <div class="card t-c4z"><h4>Incident intelligence <span class="new">UPCOMING</span></h4><ul>
+      <li>Mainframe data in the ServiceNow CMDB is incomplete or stale, with no application relationships</li>
+      <li>Change impact analysis may be incomplete when the CAB plans changes</li>
+      <li>Root-cause analysis at incident time is slow and manual</li>
+      <li>Dependence on outsourcers and scarce Z experts for operations</li>
+      <li>Unauthorized changes that bypass control processes</li></ul></div>
+  </div>
+</section>
+
+<section id="c-cap">
+  <div class="sec-head"><span class="num">3</span><h2>Capabilities</h2></div>
+  <div class="card t-c4z">
+    <p style="color:var(--muted);font-size:.86rem">Items tagged <span class="new" style="margin-left:0">NEW</span> are marked "New" in the June 2026 Concert for Z webinar. Confirm the release each one ships in before quoting it.</p>
+    <div class="tbl"><table>
+      <thead><tr><th style="width:14%">Pillar</th><th style="width:28%">Capability</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3"><strong>Observe</strong><br>Simplify operations by grouping disparate events into one interface</td>
+          <td><strong>Intelligent anomaly detection</strong></td>
+          <td>Applies ML to learn normal behavior and detect anomalies before they affect services. <em>Metric anomaly detection</em> covers subsystem KPIs for Db2, CICS, MQ, IMS, JVM, WAS, z/OS Connect and z/OS, from SMF data and OMEGAMON metrics. <span class="new">NEW</span> <em>Message anomaly detection</em> flags unusual occurrence, frequency or sequence of system messages. Detection tunes itself with on-site pre-training, because the same KPI behaves differently across resources and customers.</td></tr>
+        <tr><td><strong>Automated event correlation</strong></td>
+          <td>Aggregates, correlates, groups, rates by severity and prioritizes issues, events and alerts across Z, with built-in event grouping for noise reduction</td></tr>
+        <tr><td><strong>Transaction-level topology mapping</strong></td>
+          <td>Graphical view of relationships between business applications and infrastructure resources; risks are highlighted and critical connections are visible at a glance. <span class="new">NEW</span> topology view elements</td></tr>
+        <tr><td rowspan="3"><strong>Optimize</strong><br>Bring clarity to root cause across the Z stack</td>
+          <td><strong>AI-powered expert advice</strong></td>
+          <td>Built-in advice for every issue, backed by generative AI and IBM Z expertise: background plus recommended remediation. Speeds resolution and knowledge transfer to new staff. <span class="new">NEW</span> add your own notes to expert advice</td></tr>
+        <tr><td><strong>Unified centralized dashboards</strong></td>
+          <td>Subsystem KPI dashboards for Db2, CICS, MQ, IMS and z/OS with drill-down, built on SMF data and OMEGAMON metrics. <span class="new">NEW</span> dashboards and launch-in-context to the OMEGAMON Grafana UI from the topology view and from detailed dashboards</td></tr>
+        <tr><td><strong>Event group analysis</strong></td>
+          <td>Anomalies on metrics and messages from different subsystems shown on one timeline, with in-context log messages to speed problem determination. <span class="new">NEW</span> event comparison</td></tr>
+        <tr><td rowspan="3"><strong>Automate</strong><br>Act on recommendations and remediation</td>
+          <td><strong>Concert for Z Agent</strong> <span class="new">NEW</span></td>
+          <td>Based on watsonx Assistant for Z. Operators investigate anomalous events through natural language, without complex manual queries, and get next steps for resolving issues</td></tr>
+        <tr><td><strong>ServiceNow integration</strong> <span class="new">NEW</span></td>
+          <td>In-context ServiceNow ticket creation, with automatic creation configurable</td></tr>
+        <tr><td><strong>Integrated command console</strong></td>
+          <td>Authorized users issue commands to MVS and NetView directly from the UI to take action and restore service</td></tr>
+        <tr><td><strong>Risk Management</strong></td>
+          <td><strong>Missing critical updates</strong></td>
+          <td>Finds missing critical PTFs and APARs, scores them for the customer environment and can initiate a change ticket or Ansible remediation</td></tr>
+        <tr><td><strong>Incident intelligence</strong></td>
+          <td><strong>ZEN</strong> <span class="new">UPCOMING</span></td>
+          <td>Application-contextualised ServiceNow CMDB and an AI incident agent. See the incident intelligence section below</td></tr>
+      </tbody>
+    </table></div>
+    <h4 style="margin-top:1rem">Architecture and prerequisites</h4>
+    <ul>
+      <li>Ingests SMF data, logs, OMEGAMON/ODP metrics and topology through the Z data pipeline (CDP), and OpenTelemetry (OTLP) traces, metrics and logs</li>
+      <li>Covers CICS, Db2, IMS, MQ, z/OS, Java, network, storage and job data</li>
+      <li>Not included with Concert for Z, but required for specific use cases: <strong>watsonx Assistant for Z</strong> (conversational experience), <strong>ODP</strong>, <strong>Ansible Automation Platform for z/OS</strong> (automated remediation), <strong>IBM Z Software Asset Management</strong> (APAR and software information) and an <strong>ITSM / ticketing platform</strong></li>
+      <li>Can feed observability platforms such as Cloud Pak for AIOps and third-party tools</li>
+    </ul>
+  </div>
+</section>
+
+<section id="c-zen" class="anchor">
+  <div class="zen">
+    <div class="zen-head">
+      <h2>Incident Intelligence <span style="font-weight:400">(internal code name: ZEN, Z Enterprise Navigator)</span> <span class="new" style="background:#fff;color:var(--c4z)">UPCOMING</span></h2>
+      <div>AI-infused feature within Concert for Z for ITSM modernization, built on Z Observability Connect and Z Discovery. Not a separate product.</div>
+    </div>
+    <div class="zen-body">
+      <div class="callout warn" style="margin-top:0"><strong>Pre-announcement:</strong> planned for announcement and Q4 2026 GA. Dates, packaging and pricing are from an internal checkpoint and can change. Confirm current status before any customer conversation, and do not use the code name externally.</div>
+
+      <div class="g2">
+        <div>
+          <h4>Two key deliverables</h4>
+          <ul>
+            <li><strong>Application-contextualised CMDB:</strong> Z Resource Discovery and the Z Telemetry Controller automatically populate ServiceNow CIs and map them to business services. Trace data links enterprise infrastructure to IBM Z.</li>
+            <li><strong>Z incident agent in Concert for Z:</strong> surfaces in-scope CIs, correlates recent changes and open tickets, and determines downstream impact. Delivered through watsonx Assistant for Z, using Z retrieval-augmented generation (ZRAG) and LLMs over the CMDB.</li>
+          </ul>
+          <h4>Agent skills</h4>
+          <ul>
+            <li><strong>Incident analysis:</strong> which CIs are in scope, and what changed on them</li>
+            <li><strong>Change impact analysis:</strong> ripple effects across hybrid environments before a change is executed</li>
+            <li><strong>Unauthorized change detection:</strong> flags changes that bypassed approval and auto-creates tickets</li>
+            <li><strong>Ticket enrichment:</strong> adds changed parameter, value and timestamp to open tickets</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Customer experience</h4>
+          <p><strong>Today:</strong> a critical server alerts at 2 AM and the team spends hours manually tracing affected business services and recent changes.</p>
+          <p><strong>With incident intelligence:</strong> affected CIs, recent changes on those assets and downstream impact appear inside the ServiceNow incident, in seconds, explained in plain language.</p>
+          <h4>Value</h4>
+          <ul>
+            <li>Shorter time to resolution, with root cause in minutes rather than hours</li>
+            <li>Less reliance on scarce Z experts and outsourcers</li>
+            <li>A CMDB that stays accurate with no manual upkeep</li>
+            <li>Works inside existing ServiceNow processes, with no tool displacement</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sub-h">How to sell it: packaging and routes to market</div>
+      <div class="tbl"><table>
+        <thead><tr><th style="width:25%">Route</th><th style="width:40%">What the client gets</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Net new Concert for Z sale</strong> (the lead motion)</td><td>Agent-assisted investigation through Concert for Z and watsonx Assistant for Z, with Z Observability Connect as a supporting program</td><td>Stronger value proposition around the flagship offering</td></tr>
+          <tr><td><strong>2. Net new Z Observability Connect sale</strong></td><td>The ZEN-enriched ServiceNow data layer through Z Observability Connect with Z Discovery. Proposed at $2,000 per VU, against $8,000 per VU for Concert for Z.</td><td>Low-barrier entry for clients not ready for the full Concert for Z commitment; natural path to the agent</td></tr>
+          <tr><td><strong>3. Existing Concert for Z entitlement</strong></td><td>The same agent-assisted investigation for clients who already own Concert for Z</td><td>More value for installed clients; new use cases that help drive deployment</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:.6rem"><strong>Two tiers:</strong> tier 1, own Z Observability Connect: IBM Z visible in ServiceNow, with topology, application relationships and change history. Tier 2, own Concert for Z: the agent acts on that data to surface affected CIs, correlate changes and identify hybrid impact. The agent is planned as a separately monetised feature of watsonx Assistant for Z, so confirm entitlement before quoting.</p>
+
+      <div class="sub-h">Where it wins</div>
+      <div class="tbl"><table>
+        <thead><tr><th style="width:26%">Alternative</th><th>Gap versus Concert for Z incident intelligence</th></tr></thead>
+        <tbody>
+          <tr><td>Precisely Ironstream for ServiceNow</td><td>Populates the CMDB, but needs a MID Server and a paid app, with no application-level CI context and no ITSM agent</td></tr>
+          <tr><td>Broadcom WatchTower platform</td><td>Strong in-mainframe anomaly detection and remediation, but limited ServiceNow integration and no agentic CMDB reasoning</td></tr>
+          <tr><td>BMC AMI Ops</td><td>Deep z/OS subsystem operations and GenAI guidance, but mainframe-first and not ServiceNow-native</td></tr>
+          <tr><td>ServiceNow ITOM AIOps / Now Assist</td><td>Strong service graph, but expensive, needs the full ServiceNow stack and has no mainframe-native agent or Z-domain reasoning</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout c4z"><strong>Differentiator:</strong> the only solution combining Z-specific CMDB context with an agent for change impact, incident impact and unauthorized changes, all inside existing ITSM workflows.</div>
+
+      <div class="sub-h">Early client feedback (internal, anonymised)</div>
+      <ul>
+        <li>Large financial institutions called service mapping manual and incomplete, and described the CMDB link as "long overdue"</li>
+        <li>Clients want historical tickets and changes used to predict risk from pending changes, and ask whether it can help roll back unauthorized changes</li>
+        <li>One bank wants no hard OpenTelemetry mandate and support for its existing APM tool; another sees searching for open incidents and recent changes as work AI should do</li>
+        <li>A client that already has ServiceNow Discovery still saw Z Observability Connect as a strong supporting program</li>
+      </ul>
+
+      <div class="sub-h">Risks to flag to sellers</div>
+      <ul>
+        <li>Delivery inside Concert for Z depends on a new UI framework on a compressed schedule. The skills could instead run directly from watsonx Assistant for Z.</li>
+        <li>GA is planned late in the year, so full seller enablement is expected in early 2027. Avoid committing dates to clients.</li>
+        <li>Today ServiceNow is the supported ITSM target; do not promise other platforms.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="c-use">
+  <div class="sec-head"><span class="num">4</span><h2>Product-specific use cases</h2></div>
+  <div class="card t-c4z">
+    <ul>
+      <li>Early detection of abnormal production behavior, from metric and message anomaly detection</li>
+      <li>Cutting alert noise by grouping and prioritizing events by severity</li>
+      <li>Giving junior operators expert advice and a natural-language agent, to close the skills gap</li>
+      <li>Resolving issues directly from the UI: issue MVS and NetView commands and create ServiceNow tickets in context</li>
+      <li>Understanding which business services are affected by an anomaly</li>
+      <li>Investigating performance degradation and finding root cause</li>
+      <li>Recommending and coordinating remediation through runbooks and Ansible</li>
+      <li>Surfacing and prioritising missing critical APARs/PTFs across the z/OS estate</li>
+      <li><strong>Incident impact analysis:</strong> affected CIs, recent changes and downstream impact inside the ServiceNow incident <span class="new">UPCOMING</span></li>
+      <li><strong>Auto-populated, application-contextualised CMDB</strong> for IBM Z <span class="new">UPCOMING</span></li>
+      <li><strong>Change impact analysis for the CAB</strong> across hybrid environments <span class="new">UPCOMING</span></li>
+      <li><strong>Unauthorized change detection</strong> with automatic ticket creation and ticket enrichment <span class="new">UPCOMING</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="c-q">
+  <div class="sec-head"><span class="num">5</span><h2>Probing questions</h2></div>
+  <div class="g2">
+    <div class="card t-c4z"><h4>Core platform</h4><ul class="q-c4z q">
+      <li>How many alerts reach your analysts, and how many arrive with no severity, context or advice on what to do?</li>
+      <li>How many monitoring tools do operators check to piece together one problem?</li>
+      <li>How do you onboard new operators, and how much depends on a few experts' knowledge?</li>
+      <li>How quickly can you identify a service at risk before it becomes a full incident?</li>
+      <li>How do you connect operational signals to the applications and services they affect?</li>
+      <li>How long does root-cause analysis typically take for a production issue?</li>
+
+      <li>Do you know which z/OS environments are missing critical maintenance?</li>
+      <li>Which remediation steps are manual today, and which could be automated?</li></ul></div>
+    <div class="card t-c4z"><h4>Incident intelligence <span class="new">UPCOMING</span></h4><ul class="q-c4z q">
+      <li>How complete and current is your IBM Z data in the ServiceNow CMDB, and who maintains it?</li>
+      <li>Do your CIs show which business applications run on which Z resources?</li>
+      <li>When a Z incident opens, how long does it take to find affected services and recent changes?</li>
+      <li>How much of that investigation depends on a few experts or an outsourcer?</li>
+      <li>How do you detect changes that bypassed your approval process?</li>
+      <li>What does your CAB see about downstream impact when it approves a change?</li>
+      <li>Would you want historical changes and incidents used to flag risky pending changes?</li></ul></div>
+  </div>
+</section>
+
+<section id="c-x-atlas">
+  <div class="sec-head"><span class="num">6</span><h2 class="xs-title">Cross-sell: Concert for Z + <span class="pill p-atlas">IBM Z Atlas</span></h2></div>
+  <div class="card t-atlas">
+    <p><strong>The bridge:</strong> Concert for Z finds the risk; Atlas proves the fix. When Risk Management identifies a high-risk missing PTF and initiates a change, Atlas takes that planned change and works out the blast radius, provisions a validation environment, orchestrates tests and produces deployment evidence.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Scores missing PTFs; flags the high-risk gap</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--shared)">Handoff</b>Change intent (PTF, LPARs, risk score) goes to Atlas</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--atlas)">Atlas</b>Blast radius, provision, test, evidence</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Monitors the change in production and enriches incidents</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>Customer already has Risk Management or PTF-risk interest</li><li>Fixes are delayed because nobody trusts the change impact</li><li>Separate change and operations teams</li><li>CAB approvals with incomplete downstream impact</li></ul>
+        <h4>Talk track</h4><p class="quote">"Concert for Z tells you which update is most dangerous to leave uninstalled, and flags changes that slipped past approval. Atlas gives you the confidence to make the approved change quickly and safely."</p></div>
+      <div><h4>Probing questions</h4><ul class="q-c4z q">
+        <li>When you know a critical fix is missing, what stops you from applying it quickly?</li>
+        <li>How do you assess the blast radius of a PTF today?</li>
+        <li>How long does it take to stand up a representative test environment?</li>
+        <li>What evidence do change approvers need before a maintenance change?</li>
+        <li>When production breaks, can you tell whether a recent change contributed?</li></ul></div>
+    </div>
+    <div class="callout warn"><strong>Manage the overlap on change impact.</strong> Incident intelligence also offers change impact analysis. Position it as <em>CMDB-level impact for the CAB and incident handling</em>: which CIs and services a change touches. Atlas goes deeper: Z-specific blast radius from code, runtime and configuration data, plus provisioning, test orchestration and deployment evidence. The Concert for Z to Atlas handoff mechanism (trigger and context passed) is still an open product question, so describe it as the intended workflow. Do not position Atlas as taking over PTF risk scoring.</div>
+  </div>
+</section>
+
+<section id="c-x-im">
+  <div class="sec-head"><span class="num">7</span><h2 class="xs-title">Cross-sell: Concert for Z + <span class="pill p-im">IntelliMagic Vision</span> <span class="hyp">Pillars documented, workflow hypothesis</span></h2></div>
+  <div class="card t-im">
+    <p><strong>The bridge:</strong> the Z AIOps portfolio positions IntelliMagic Vision under <em>Optimize</em> and Concert for Z with watsonx Assistant for Z under <em>Automate</em> and central control. Concert for Z tells operations which <em>service</em> is at risk and what to do. IntelliMagic Vision explains the <em>z/OS infrastructure performance and capacity behavior</em> underneath it and shows where to tune safely. Both also use watsonx Assistant for Z as a conversational front end.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Detects degradation, maps service impact, enriches the incident</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Drills into infrastructure cause: health insights, before/after, CPU drivers</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Remediation and ticket workflow</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Ongoing tuning and capacity planning</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>Operations sees symptoms but analysts spend days finding infrastructure cause</li><li>Separate ops and performance teams with separate tools</li><li>Recurring degradation that is never fully tuned out</li><li>Interest in AI assistants for Z operations</li></ul>
+        <h4>Talk track</h4><p class="quote">"Concert for Z protects the service in the moment and puts Z context into your incidents. IntelliMagic Vision keeps finding the hidden risk and the savings that stop the same issue and the same cost from coming back."</p></div>
+      <div><h4>Probing questions</h4><ul class="q-c4z q">
+        <li>When operations sees degradation, who does the infrastructure deep-dive and how long does the handoff take?</li>
+        <li>Do operations and performance teams work from the same data and views?</li>
+        <li>How do tuning findings from analysts flow back into alerting and runbooks?</li>
+        <li>Is RMF/SMF data already collected and retained in a form you can analyse quickly?</li>
+        <li>Which recurring performance issues have been "fixed" more than once?</li></ul></div>
+    </div>
+    <p style="margin-top:.6rem"><strong>Watch-outs:</strong> both products use SMF-derived data and both talk about anomaly detection. Differentiate on outcome: Concert for Z is service impact, ITSM context and remediation workflow; IntelliMagic is depth of z/OS infrastructure analytics, capacity and cost. The sources show the portfolio positioning but no native integration, so do not promise one.</p>
+  </div>
+</section>
+
+  </div>
+ </div>
+</div>
+
+<!-- =====================================================================
+     TAB 3: INTELLIMAGIC VISION
+     ===================================================================== -->
+<div class="panel" id="p-im">
+ <div class="layout">
+  <aside class="side" aria-label="Sections">
+    <div class="st">IntelliMagic Vision</div>
+    <a href="#i-msg">Messaging</a>
+    <a href="#i-who">Who it caters to</a>
+    <a href="#i-pain">Pain points it solves</a>
+    <a href="#i-cap">Capabilities</a>
+    <a href="#i-use">Use cases</a>
+    <a href="#i-q">Probing questions</a>
+    <a class="x" href="#i-x-c4z">Cross-sell with Concert for Z</a>
+    <a href="#i-x-atlas">Cross-sell with Atlas</a>
+  </aside>
+  <div class="content">
+
+<section id="i-msg">
+  <div class="pg-title im">
+    <h2>IBM Z IntelliMagic Vision: AI-driven performance and capacity analytics</h2>
+    <p class="quote">Optimize the platform. Modernize mainframe performance analysis with AI-driven operations analytics that eliminates risks, safely lowers costs and augments the team.</p>
+  </div>
+  <div class="callout im"><strong>Talk track:</strong> <span class="quote">"IntelliMagic Vision turns your RMF/SMF data into automatic health and risk insight across the whole z/OS infrastructure. You eliminate hidden risk, find safe savings, and let both experts and new staff work faster."</span></div>
+  <div class="callout"><strong>Easy entry:</strong> offer the Rapid POC on cloud (typically under 30 days, a few hours of client time per step), or a custom demo built from the client's own SMF data. Start with the client's SMF expert and an executive sponsor.</div>
+</section>
+
+<section id="i-who">
+  <div class="sec-head"><span class="num">1</span><h2>Who it caters to</h2></div>
+  <div class="card t-im"><ul>
+    <li>Performance and capacity analysts and planners</li>
+    <li>CICS, Db2, IMS, MQ, storage and systems SMEs</li>
+    <li>System programmers and operations teams</li>
+    <li>Mainframe cost owners</li>
+    <li><strong>Buyer:</strong> performance and capacity lead or infrastructure director</li>
+  </ul></div>
+</section>
+
+<section id="i-pain">
+  <div class="sec-head"><span class="num">2</span><h2>Pain points it solves</h2></div>
+  <div class="card t-im"><ul>
+    <li>Hidden bottlenecks and configuration errors found only after service levels suffer</li>
+    <li>MLC at nearly one third of mainframe cost; poorly tuned WLM policies</li>
+    <li>Legacy static reports and manual report coding</li>
+    <li>Siloed tools and teams; no cross-infrastructure view by application</li>
+    <li>Skills gap in a tight job market</li>
+    <li>Pressure to defer or justify hardware upgrades</li>
+  </ul></div>
+</section>
+
+<section id="i-cap">
+  <div class="sec-head"><span class="num">3</span><h2>Capabilities</h2></div>
+  <div class="card t-im"><ul>
+    <li>Automatic health insights and risk/anomaly detection; 750+ intelligently rated z/OS metrics</li>
+    <li>End-to-end z/OS coverage from one RMF/SMF data source: CICS, Db2, IMS, MQ, systems, TCP/IP, Liberty and WebSphere, z/OS Connect, disk and replication, virtual tape</li>
+    <li>Interactive GUI, live-edit reports and custom dashboards, before/after comparisons, interactive topology reporter, dynamic drilldowns</li>
+    <li>Special studies: processor configuration and MLC reduction, WLM policy optimization, CPU consumption analytics</li>
+    <li>AIOps via secure SaaS delivery; exports to platforms such as Splunk; watsonx Assistant for Z agent for natural-language investigation</li>
+    <li>z17 support: upgrade baselines, zPCR input, post-migration validation</li>
+  </ul></div>
+</section>
+
+<section id="i-use">
+  <div class="sec-head"><span class="num">4</span><h2>Product-specific use cases</h2></div>
+  <div class="card t-im"><ul>
+    <li>Proactive identification of hidden risk before service levels are hit</li>
+    <li>CPU-driver analysis to cut MSU and MLC cost without impacting service</li>
+    <li>WLM service-class policy review and refinement</li>
+    <li>Capacity forecasting to delay or avoid hardware upgrades</li>
+    <li>z17 upgrade: baseline before, quantified benefit after, continuous health monitoring</li>
+    <li>Replace static RMF reporting with interactive self-service analytics</li>
+    <li>Conversational root-cause analysis and report finding with watsonx Assistant for Z</li>
+    <li>Application and line-of-business performance and cost reporting; data feeds to Apptio and observability tools</li>
+  </ul></div>
+</section>
+
+<section id="i-q">
+  <div class="sec-head"><span class="num">5</span><h2>Probing questions</h2></div>
+  <div class="card t-im"><ul class="q-im q">
+    <li>How do you find hidden performance risks before they affect service levels?</li>
+    <li>What are your biggest drivers of CPU and MLC cost, and how do you know?</li>
+    <li>How current is your WLM policy, and when was it last reviewed?</li>
+    <li>How much analyst time goes into building and maintaining RMF/SMF reports?</li>
+    <li>How long does it take a new team member to become productive on z/OS performance?</li>
+    <li>How are you planning capacity, and are you preparing for a z17 upgrade?</li>
+    <li>How many separate tools do your infrastructure teams use for z/OS performance?</li>
+  </ul></div>
+</section>
+
+<section id="i-x-c4z">
+  <div class="sec-head"><span class="num">6</span><h2 class="xs-title">Cross-sell: IntelliMagic Vision + <span class="pill p-c4z">Concert for Z</span> <span class="hyp">Pillars documented, workflow hypothesis</span></h2></div>
+  <div class="card t-c4z">
+    <p><strong>The bridge:</strong> IntelliMagic Vision gives analysts deep insight into z/OS performance and risk (the <em>Optimize</em> pillar of the Z AIOps portfolio). Concert for Z puts that kind of insight to work in operations (<em>Automate</em> and central control): it links operational signals to the affected business service, shows probable cause and drives remediation through ServiceNow, runbooks and Ansible. With incident intelligence, it also gives the incident team affected CIs and recent changes inside the ticket.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Flags hidden risk, explains infrastructure cause</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Maps risk to service impact and application flow</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Ticket, runbook or Ansible remediation</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Confirms improvement over time</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>Strong analyst function, but findings stay in reports and do not trigger action</li><li>Operations cannot see which business service a risk affects</li><li>Manual incident handling in ServiceNow</li><li>Interest in AI assistants for Z operations (both use watsonx Assistant for Z)</li></ul>
+        <h4>Talk track</h4><p class="quote">"IntelliMagic Vision tells your experts what is wrong and where the savings are. Concert for Z makes sure operations sees the service impact and acts on it quickly."</p></div>
+      <div><h4>Probing questions</h4><ul class="q-im q">
+        <li>Once an analyst finds a risk, how does it reach operations and get remediated?</li>
+        <li>Can your operators see which business services and applications a risk affects?</li>
+        <li>Are performance findings turned into tickets or automated runbooks?</li>
+        <li>How much of incident handling still depends on a few experts?</li>
+        <li>How rich is the Z context in your ServiceNow incidents and CMDB?</li></ul></div>
+    </div>
+    <p style="margin-top:.6rem"><strong>Watch-outs:</strong> overlapping anomaly-detection language. Keep Concert for Z on service impact, ITSM context and remediation workflow, and IntelliMagic on infrastructure depth, capacity and cost. No documented native integration.</p>
+  </div>
+</section>
+
+<section id="i-x-atlas">
+  <div class="sec-head"><span class="num">7</span><h2 class="xs-title">Cross-sell: IntelliMagic Vision + <span class="pill p-atlas">IBM Z Atlas</span> <span class="hyp">Hypothesis</span></h2></div>
+  <div class="card t-atlas">
+    <p><strong>The bridge:</strong> IntelliMagic finds optimizations: WLM policy changes, processor configuration, CPU tuning, upgrade decisions. Each one is a change, and customers hesitate to make changes they cannot safely validate. Atlas provides the impact analysis, representative environment and tested evidence, so the savings are actually realised.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Identifies safe-looking optimization or upgrade need</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--atlas)">Atlas</b>Scopes impact, provisions, tests, produces evidence</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--shared)">Deploy</b>Change applied with confidence</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Quantifies the before/after benefit</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>A backlog of tuning recommendations nobody dares to implement</li><li>z17 or other upgrade planning</li><li>Change failures that originated in performance-related configuration</li></ul>
+        <h4>Talk track</h4><p class="quote">"IntelliMagic Vision shows where the risk and savings are. Atlas lets you act on them without fear of breaking something."</p></div>
+      <div><h4>Probing questions</h4><ul class="q-im q">
+        <li>How many optimization findings are never implemented because of change risk?</li>
+        <li>How do you validate WLM or processor configuration changes before production?</li>
+        <li>How do you plan and de-risk an upgrade such as z17?</li>
+        <li>How long does it take to prepare a representative test environment for tuning changes?</li>
+        <li>What evidence do you give approvers that a tuning change is safe?</li></ul></div>
+    </div>
+    <p style="margin-top:.6rem"><strong>Watch-outs:</strong> not a documented integration. Position as a joint workflow, with IntelliMagic supplying the baseline and the measured result.</p>
+  </div>
+</section>
+
+  </div>
+ </div>
+</div>
+
+<!-- =====================================================================
+     TAB 4: ATLAS
+     ===================================================================== -->
+<div class="panel" id="p-atlas">
+ <div class="layout">
+  <aside class="side" aria-label="Sections">
+    <div class="st">IBM Z Atlas</div>
+    <a href="#a-msg">Messaging</a>
+    <a href="#a-who">Who it caters to</a>
+    <a href="#a-pain">Pain points it solves</a>
+    <a href="#a-cap">Capabilities</a>
+    <a href="#a-use">Use cases</a>
+    <a href="#a-q">Probing questions</a>
+    <a class="x" href="#a-x-c4z">Cross-sell with Concert for Z</a>
+    <a href="#a-x-im">Cross-sell with IntelliMagic</a>
+  </aside>
+  <div class="content">
+
+<section id="a-msg">
+  <div class="pg-title atlas">
+    <h2>IBM Z Atlas: change intelligence and orchestration</h2>
+    <p class="quote">Prove the change. Understand the full scope of a proposed IBM Z change, provision the right validation environment, orchestrate testing and produce evidence before deployment.</p>
+  </div>
+  <div class="callout atlas"><strong>Talk track:</strong> <span class="quote">"Atlas helps your Z teams understand the full scope of a proposed change, determine what needs to be tested, provision the right validation environment, orchestrate testing and produce evidence before deployment. It works with your existing DevOps and ITSM processes rather than replacing them."</span></div>
+  <div class="callout warn"><strong>Avoid:</strong> leading with "the system-intelligence product for IBM Z" or with topology visualization; positioning Atlas as a ServiceNow replacement or a production monitoring tool.</div>
+</section>
+
+<section id="a-who">
+  <div class="sec-head"><span class="num">1</span><h2>Who it caters to</h2></div>
+  <div class="card t-atlas"><ul>
+    <li>Release managers and change managers</li>
+    <li>DevOps engineers, application developers, test leads</li>
+    <li>System programmers responsible for planning or approving Z changes</li>
+    <li><strong>Buyer:</strong> head of application delivery / change management</li>
+  </ul></div>
+</section>
+
+<section id="a-pain">
+  <div class="sec-head"><span class="num">2</span><h2>Pain points it solves</h2></div>
+  <div class="card t-atlas"><ul>
+    <li>Slow, manual or inconsistent change-impact analysis</li>
+    <li>Incomplete understanding of IBM Z dependencies</li>
+    <li>Not knowing what to test after a change</li>
+    <li>Long waits for test environments that do not represent production</li>
+    <li>Change failures from hidden cross-application relationships</li>
+    <li>Fragmented DevOps tools; manual evidence for approval</li>
+  </ul></div>
+</section>
+
+<section id="a-cap">
+  <div class="sec-head"><span class="num">3</span><h2>Capabilities</h2></div>
+  <div class="card t-atlas"><ul>
+    <li><strong>Day 0:</strong> system and configuration management, topology discovery, software inventory, PTF planning, environment preparation, intended-state policy</li>
+    <li><strong>Day 1:</strong> dependency and change-impact analysis, test planning, provisioning, test orchestration, validation, deployment-readiness evidence</li>
+    <li>Combines static code dependencies (Z Understand / ADDI) with runtime-observed application flows from Z Observability Connect</li>
+    <li>Sends Z-aware change context and evidence into ServiceNow or any ITSM; ITSM-neutral by design</li>
+  </ul></div>
+</section>
+
+<section id="a-use">
+  <div class="sec-head"><span class="num">4</span><h2>Product-specific use cases</h2></div>
+  <div class="card t-atlas"><ul>
+    <li>Understand the impact of a proposed application or infrastructure change</li>
+    <li>Determine what needs to be tested, and in what order</li>
+    <li>Provision a representative, isolated test environment</li>
+    <li>Orchestrate application and system testing with outcome evaluation</li>
+    <li>Validate deployment of a PTF or shared middleware change across systems</li>
+    <li>Produce deployment-readiness evidence for change approval</li>
+  </ul></div>
+</section>
+
+<section id="a-q">
+  <div class="sec-head"><span class="num">5</span><h2>Probing questions</h2></div>
+  <div class="card t-atlas"><ul class="q">
+    <li>How do you assess the blast radius of a proposed change today?</li>
+    <li>How do you decide what to test after a change?</li>
+    <li>How long does it take to provision a representative test environment?</li>
+    <li>What evidence do you produce before a change enters production?</li>
+    <li>What share of production incidents trace back to a recent change?</li>
+    <li>How current and complete is the Z data in your CMDB?</li>
+    <li>How many tools and hand-offs sit between code change and deployment approval?</li>
+  </ul></div>
+</section>
+
+<section id="a-x-c4z">
+  <div class="sec-head"><span class="num">6</span><h2 class="xs-title">Cross-sell: Atlas + <span class="pill p-c4z">Concert for Z</span></h2></div>
+  <div class="card t-c4z">
+    <p><strong>The bridge:</strong> after Atlas proves the change, Concert for Z continuously protects the service in production. It detects anomalies early, shortens time to detect and guides remediation if something still goes wrong. With incident intelligence it also flags changes that bypassed approval and adds recent-change context to incidents. Both can draw on shared IBM Z topology, application and configuration data.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--atlas)">Atlas</b>Impact, test, validate, evidence</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--shared)">Deploy</b>Change goes to production</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--c4z)">Concert for Z</b>Detect, correlate, diagnose, remediate; flag unapproved changes</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--atlas)">Atlas</b>Next change benefits from production learning</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>Customer has both a change team and an operations team</li><li>Wants closed-loop learning between pre-production and production</li><li>Concerned about both change risk and production disruption</li><li>Unauthorized or untracked changes are a concern</li></ul>
+        <h4>Talk track</h4><p class="quote">"Atlas proves the change before it enters production. Concert for Z protects the service after deployment, so you get continuity from change confidence to service assurance."</p></div>
+      <div><h4>Probing questions</h4><ul class="q">
+        <li>How do your change and operations teams share context today?</li>
+        <li>When a production issue occurs, do you know quickly whether a recent change contributed?</li>
+        <li>How do change history and validation evidence reach your operations workflows?</li>
+        <li>After a successful change, how do you watch for early signs of degradation?</li>
+        <li>How do you find changes that skipped the approval process?</li></ul></div>
+    </div>
+    <div class="callout warn"><strong>Keep the lines clean.</strong> Atlas does Z-deep impact analysis, provisioning and testing. Concert for Z does anomaly detection, remediation, and CMDB-level change and incident impact in ServiceNow. Neither claims exclusive ownership of shared data.</div>
+  </div>
+</section>
+
+<section id="a-x-im">
+  <div class="sec-head"><span class="num">7</span><h2 class="xs-title">Cross-sell: Atlas + <span class="pill p-im">IntelliMagic Vision</span> <span class="hyp">Hypothesis</span></h2></div>
+  <div class="card t-im">
+    <p><strong>The bridge:</strong> Atlas proves a change is functionally safe. IntelliMagic Vision proves what the change did to performance, capacity and cost. It captures a baseline before the change, then quantifies before-and-after differences in configuration, capacity and performance, infrastructure-wide or by application. Going the other way, the optimizations IntelliMagic finds (WLM policy, processor configuration, CPU tuning) are themselves changes that need safe validation, which is Atlas's job.</p>
+    <div class="flow">
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Baseline config, capacity, performance</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--atlas)">Atlas</b>Impact analysis, provisioning, testing</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--shared)">Deploy</b>Change goes live</div><div class="ar">&rarr;</div>
+      <div class="st"><b style="color:var(--im)">IntelliMagic</b>Before/after comparison confirms benefit and flags regressions</div>
+    </div>
+    <div class="g2">
+      <div><h4>Trigger signals</h4><ul><li>Upcoming z17 or hardware/software upgrade</li><li>Planned WLM, processor or configuration tuning</li><li>Past changes that passed testing but degraded performance</li></ul>
+        <h4>Talk track</h4><p class="quote">"Atlas gives you confidence a change is safe to deploy. IntelliMagic Vision shows, with before-and-after evidence, what it did to your performance and cost."</p></div>
+      <div><h4>Probing questions</h4><ul class="q">
+        <li>How do you validate performance and capacity after a change or upgrade?</li>
+        <li>Have configuration or WLM changes ever caused regressions that testing missed?</li>
+        <li>Do you capture a baseline before major changes?</li>
+        <li>How do you size test environments so they reflect production workload peaks?</li>
+        <li>How many tuning recommendations are never implemented because of change risk?</li></ul></div>
+    </div>
+    <p style="margin-top:.6rem"><strong>Watch-outs:</strong> the source material does not document Atlas consuming IntelliMagic data. Present this as a joint workflow, not an integration.</p>
+  </div>
+</section>
+
+  </div>
+ </div>
+</div>
+
+  </div>
+</div>
+
+<div class="wrap"><footer>
+  Sources: IBM Z Atlas and Concert for Z Positioning report; IBM Z IntelliMagic Vision client presentation; ZEN (incident intelligence) NFI post-preview checkpoint deck. Items tagged Hypothesis or Inferred are not stated in those sources. Incident intelligence content is pre-announcement and internal; confirm status, packaging and pricing before use with clients.
+</footer></div>
+
+</body>
+</html>
